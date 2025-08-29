@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compressify | Advanced JPEG Compression</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/compressorjs/1.2.1/compressor.min.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #06d6a0;
+            --accent: #ff6b6b;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --gray: #8d99ae;
+            --light-gray: #e9ecef;
+            --card-bg: #ffffff;
+            --body-bg: #f0f2f5;
+            --border: #dee2e6;
+            --success: #06d6a0;
+            --warning: #ffd166;
+            --danger: #ef476f;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+            --premium: #ffc107;
+        }
+
+        .dark-mode {
+            --primary: #5a72e9;
+            --primary-dark: #4b62d0;
+            --secondary: #0ae8b5;
+            --accent: #ff8a8a;
+            --dark: #f8f9fa;
+            --light: #1a1c23;
+            --gray: #a0a8b8;
+            --light-gray: #2d303d;
+            --card-bg: #252836;
+            --body-bg: #1a1c23;
+            --border: #34384c;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--body-bg);
+            color: var(--dark);
+            min-height: 100vh;
+            transition: var(--transition);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Auth Screens */
+        .auth-container {
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid var(--border);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .auth-subtitle {
+            color: var(--gray);
+        }
+
+        .auth-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--body-bg);
+            color: var(--dark);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .form-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gray);
+        }
+
+        .btn-secondary:hover {
+            background: #7a8496;
+            box-shadow: 0 5px 15px rgba(122, 132, 150, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #05c493;
+            box-shadow: 0 5px 15px rgba(5, 196, 147, 0.3);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+        }
+
+        .btn-accent:hover {
+            background: #ff5252;
+            box-shadow: 0 5px 15px rgba(255, 82, 82, 0.3);
+        }
+
+        .btn-premium {
+            background: var(--premium);
+            color: #333;
+        }
+
+        .btn-premium:hover {
+            background: #e0a800;
+            box-shadow: 0 5px 15px rgba(224, 168, 0, 0.3);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 25px;
+            color: var(--gray);
+        }
+
+        .auth-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Main App Layout */
+        .app-layout {
+            display: none;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--card-bg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 0;
+            position: relative;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            color: var(--primary);
+        }
+
+        .nav-menu a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        .nav-menu a:hover:after, .nav-menu a.active:after {
+            width: 100%;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: var(--body-bg);
+            border: none;
+            color: var(--dark);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: var(--light-gray);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            width: 200px;
+            padding: 15px;
+            display: none;
+            z-index: 10;
+            border: 1px solid var(--border);
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dropdown-item:hover {
+            background: var(--body-bg);
+        }
+
+        .premium-badge {
+            background: linear-gradient(45deg, #ffc107, #ff9800);
+            color: #333;
+            padding: 3px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 35px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Main App Section */
+        .app-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 60px;
+            border: 1px solid var(--border);
+        }
+
+        .app-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .app-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .app-body {
+            padding: 30px;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* App Controls */
+        .upload-container {
+            padding: 25px;
+            border-radius: 12px;
+            background: rgba(67, 97, 238, 0.03);
+            border: 1px dashed var(--primary);
+            text-align: center;
+        }
+
+        .drop-zone {
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .drop-zone i {
+            font-size: 64px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .drop-zone h3 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .drop-zone p {
+            color: var(--gray);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .quality-control {
+            margin-top: 30px;
+        }
+
+        .quality-control label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .quality-value {
+            width: 50px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .app-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Preview Section */
+        .preview-container {
+            background: rgba(6, 214, 160, 0.03);
+            border: 1px dashed var(--secondary);
+            border-radius: 12px;
+            padding: 25px;
+            height: 100%;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .preview-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .image-card {
+            background: var(--body-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .image-card-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .image-name {
+            font-weight: 600;
+            color: var(--dark);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .image-card-body {
+            padding: 15px;
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 15px;
+        }
+
+        .preview-img {
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-img img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+
+        .image-stats {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .reduction {
+            color: var(--secondary);
+        }
+
+        .image-actions {
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .progress-container {
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            width: 0;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: right;
+            margin-top: 5px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 60px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 35px 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(67, 97, 238, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 32px;
+            color: var(--primary);
+        }
+
+        .feature-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .feature-desc {
+            color: var(--gray);
+        }
+
+        /* FAQ Section */
+        .faq {
+            padding: 60px 0;
+        }
+
+        .faq-item {
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 20px 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-answer {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: var(--gray);
+        }
+
+        .faq-answer.open {
+            padding: 0 25px 20px;
+            max-height: 500px;
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 60px 0;
+            background: rgba(67, 97, 238, 0.03);
+        }
+
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .pricing-card.premium {
+            border: 2px solid var(--premium);
+            transform: scale(1.05);
+        }
+
+        .pricing-card.premium:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: var(--premium);
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .pricing-header {
+            margin-bottom: 30px;
+        }
+
+        .pricing-title {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .pricing-price {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pricing-card.premium .pricing-price {
+            color: var(--premium);
+            background: none;
+            -webkit-text-fill-color: var(--premium);
+        }
+
+        .pricing-period {
+            color: var(--gray);
+        }
+
+        .pricing-features {
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .pricing-feature {
+            padding: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pricing-feature i {
+            color: var(--success);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-col h3:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 15px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        /* Ads */
+        .ad-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .ad-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ad-content {
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--body-bg);
+            border-radius: 8px;
+            color: var(--gray);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .nav-menu {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .app-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .user-dropdown {
+                left: 0;
+                right: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .app-body {
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .pricing-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .pricing-card.premium {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Screens -->
+    <div id="authScreen" class="auth-container">
+        <div class="auth-card" id="loginCard">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                    <span>Compressify</span>
+                </div>
+                <h2 class="auth-title">Welcome Back</h2>
+                <p class="auth-subtitle">Sign in to access your account</p>
+            </div>
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com" required>
+                    <div class="form-error" id="loginEmailError">Please enter a valid email</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required minlength="6">
+                    <div class="form-error" id="loginPasswordError">Password must be at least 6 characters</div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn">Sign In</button>
+                </div>
+            </form>
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="#" class="auth-link" id="showRegister">Sign up</a></p>
+            </div>
+        </div>
+
+        <div class="auth-card" id="registerCard" style="display: none;">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                    <span>Compressify</span>
+                </div>
+                <h2 class="auth-title">Create Account</h2>
+                <p class="auth-subtitle">Get started with Compressify</p>
+            </div>
+            <form class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="registerName" placeholder="John Doe" required>
+                    <div class="form-error" id="registerNameError">Please enter your name</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" id="registerEmail" placeholder="you@example.com" required>
+                    <div class="form-error" id="registerEmailError">Please enter a valid email</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="registerPassword" placeholder="••••••••" required minlength="6">
+                    <div class="form-error" id="registerPasswordError">Password must be at least 6 characters</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" class="form-input" id="registerConfirm" placeholder="••••••••" required minlength="6">
+                    <div class="form-error" id="registerConfirmError">Passwords do not match</div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn">Create Account</button>
+                </div>
+            </form>
+            <div class="auth-footer">
+                <p>Already have an account? <a href="#" class="auth-link" id="showLogin">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Layout -->
+    <div id="appLayout" class="app-layout">
+        <!-- Header -->
+        <header>
+            <div class="container header-container">
+                <div class="logo">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                    <span>Compressify</span>
+                </div>
+                
+                <ul class="nav-menu">
+                    <li><a href="#" class="active">Compressor</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                </ul>
+                
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="user-menu">
+                        <div class="user-avatar" id="userAvatar">JD</div>
+                        <div class="user-dropdown" id="userDropdown">
+                            <div class="dropdown-item">
+                                <i class="fas fa-user-circle"></i>
+                                <span id="userName">John Doe</span>
+                                <span class="premium-badge" id="premiumBadge" style="display: none;">PREMIUM</span>
+                            </div>
+                            <div class="dropdown-item">
+                                <i class="fas fa-history"></i>
+                                Compression History
+                            </div>
+                            <div class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                Settings
+                            </div>
+                            <div class="dropdown-item" id="upgradeOption">
+                                <i class="fas fa-crown"></i>
+                                Upgrade to Premium
+                            </div>
+                            <div class="dropdown-item" id="logoutBtn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Logout
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1>Optimize Your Images Without Losing Quality</h1>
+                <p>Compressify is an advanced JPEG compression tool that reduces file sizes while preserving image quality. Perfect for bloggers, photographers, and web developers.</p>
+                <a href="#app" class="btn">
+                    <i class="fas fa-play-circle"></i> Start Compressing
+                </a>
+            </div>
+        </section>
+
+        <!-- Main App Section -->
+        <section id="app" class="app-section">
+            <div class="app-header">
+                <h2 class="app-title">JPEG Compression Tool</h2>
+                <div class="file-count" id="fileCount">0 files selected</div>
+            </div>
+            
+            <div class="app-body">
+                <div class="app-grid">
+                    <div class="upload-container">
+                        <div class="drop-zone" id="dropZone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Drag & Drop Images Here</h3>
+                            <p>Upload JPEG images for compression (Max: 10MB per file)</p>
+                            <p>Supports multiple file uploads</p>
+                            <button class="btn" id="browseBtn">
+                                <i class="fas fa-folder-open"></i> Browse Files
+                            </button>
+                        </div>
+                        <input type="file" id="fileInput" class="file-input" accept="image/jpeg" multiple>
+                        
+                        <div class="quality-control">
+                            <label>Compression Quality: <span id="qualityValue">75</span>%</label>
+                            <div class="slider-container">
+                                <input type="range" min="10" max="100" value="75" class="slider" id="qualitySlider">
+                                <div class="quality-value">
+                                    <span id="qualityPercent">75%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="app-controls">
+                            <button class="btn" id="compressBtn">
+                                <i class="fas fa-compress-arrows-alt"></i> Compress All
+                            </button>
+                            <button class="btn btn-accent" id="clearBtn">
+                                <i class="fas fa-trash-alt"></i> Clear All
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-container">
+                        <div class="preview-header">
+                            <h3 class="preview-title">Compression Results</h3>
+                            <button class="btn" id="downloadAllBtn" disabled>
+                                <i class="fas fa-download"></i> Download All
+                            </button>
+                        </div>
+                        
+                        <div class="image-grid" id="imageGrid">
+                            <div class="placeholder">
+                                <i class="fas fa-images"></i>
+                                <p>No images processed yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Why Choose Compressify?</h2>
+                    <p class="section-subtitle">Our advanced compression technology offers the perfect balance between file size and image quality</p>
+                </div>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h3 class="feature-title">Lightning Fast</h3>
+                        <p class="feature-desc">Compress images in seconds with our optimized processing algorithms that work directly in your browser.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="feature-title">Smart Compression</h3>
+                        <p class="feature-desc">Our AI-powered technology analyzes each image to apply the optimal compression without visible quality loss.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="feature-title">Privacy First</h3>
+                        <p class="feature-desc">Your images never leave your browser. All processing happens locally for maximum security and privacy.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h3 class="feature-title">Advanced Controls</h3>
+                        <p class="feature-desc">Fine-tune compression settings with our intuitive quality slider and batch processing options.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ad Container -->
+        <div class="container">
+            <div class="ad-container" id="adContainer">
+                <div class="ad-label">Advertisement</div>
+                <div class="ad-content">
+                    <i class="fas fa-ad" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                    <p>Ad space for Google AdSense</p>
+                    <small>Upgrade to premium to remove ads</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="pricing">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Simple, Transparent Pricing</h2>
+                    <p class="section-subtitle">Choose the plan that works best for you and your needs</p>
+                </div>
+                
+                <div class="pricing-cards">
+                    <div class="pricing-card">
+                        <div class="pricing-header">
+                            <h3 class="pricing-title">Free</h3>
+                            <div class="pricing-price">$0</div>
+                            <div class="pricing-period">Forever free</div>
+                        </div>
+                        <div class="pricing-features">
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>10 compressions per day</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>Max 10 images per batch</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>5MB max file size</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-times"></i>
+                                <span>No ads</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-times"></i>
+                                <span>Priority processing</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary">Current Plan</button>
+                    </div>
+                    
+                    <div class="pricing-card premium">
+                        <div class="popular-badge">MOST POPULAR</div>
+                        <div class="pricing-header">
+                            <h3 class="pricing-title">Premium</h3>
+                            <div class="pricing-price">$9.99</div>
+                            <div class="pricing-period">per month</div>
+                        </div>
+                        <div class="pricing-features">
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>Unlimited compressions</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>50 images per batch</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>20MB max file size</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>Ad-free experience</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>Priority processing</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-premium" id="upgradeBtn">
+                            <i class="fas fa-crown"></i> Upgrade Now
+                        </button>
+                    </div>
+                    
+                    <div class="pricing-card">
+                        <div class="pricing-header">
+                            <h3 class="pricing-title">Pro</h3>
+                            <div class="pricing-price">$19.99</div>
+                            <div class="pricing-period">per month</div>
+                        </div>
+                        <div class="pricing-features">
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>Unlimited compressions</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>100 images per batch</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>50MB max file size</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>Ad-free experience</span>
+                            </div>
+                            <div class="pricing-feature">
+                                <i class="fas fa-check"></i>
+                                <span>Dedicated support</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-premium" id="proUpgradeBtn">
+                            <i class="fas fa-crown"></i> Get Pro
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq" class="faq">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Frequently Asked Questions</h2>
+                    <p class="section-subtitle">Find answers to common questions about our service</p>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        How does the image compression work? <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Our compression uses advanced algorithms to reduce JPEG file sizes while preserving visual quality. It works by optimizing the JPEG encoding process, removing unnecessary metadata, and applying smart compression techniques that minimize quality loss.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        Is there a limit to how many images I can compress? <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Free users can compress up to 10 images per day with a maximum of 10 images per batch. Premium users enjoy unlimited compressions with up to 50 images per batch, and Pro users can process up to 100 images at once.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        Do you store my images? <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>No, all image processing happens directly in your browser. Your images never leave your device and are never stored on our servers, ensuring complete privacy and security.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        What is the maximum file size I can compress? <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Free accounts can compress images up to 5MB. Premium users can process images up to 20MB, and Pro users can handle files up to 50MB.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        How do I cancel my premium subscription? <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>You can cancel your subscription at any time from your account settings. Your premium features will remain active until the end of your current billing period.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-col">
+                        <h3>Compressify</h3>
+                        <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px; line-height: 1.7;">The ultimate solution for optimizing your JPEG images without compromising quality. Perfect for bloggers, photographers, and web developers.</p>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-github"></i></a>
+                            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+                    
+                    <div class="footer-col">
+                        <h3>Quick Links</h3>
+                        <ul class="footer-links">
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Home</a></li>
+                            <li><a href="#features"><i class="fas fa-chevron-right"></i> Features</a></li>
+                            <li><a href="#pricing"><i class="fas fa-chevron-right"></i> Pricing</a></li>
+                            <li><a href="#faq"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Contact</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-col">
+                        <h3>Resources</h3>
+                        <ul class="footer-links">
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Documentation</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Tutorials</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> API Reference</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Support Center</a></li>
+                            <li><a href="#"><i class="fas fa-chevron-right"></i> Community Forum</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-col">
+                        <h3>Contact Us</h3>
+                        <ul class="footer-links">
+                            <li><a href="#"><i class="fas fa-map-marker-alt"></i> San Francisco, CA</a></li>
+                            <li><a href="mailto:info@compressify.com"><i class="fas fa-envelope"></i> info@compressify.com</a></li>
+                            <li><a href="tel:+11234567890"><i class="fas fa-phone"></i> +1 (123) 456-7890</a></li>
+                            <li><a href="#"><i class="fas fa-clock"></i> Mon-Fri: 9AM - 6PM</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="copyright">
+                    <p>&copy; 2023 Compressify. All rights reserved. Designed with <i class="fas fa-heart" style="color: var(--accent);"></i> for creators</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <div>Compression completed successfully!</div>
+    </div>
+
+    <!-- Stripe Payment Modal -->
+    <div id="paymentModal" class="auth-card" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000;">
+        <div class="auth-header">
+            <h2 class="auth-title">Upgrade to Premium</h2>
+            <p class="auth-subtitle">Complete your payment to unlock premium features</p>
+        </div>
+        <div id="paymentElement" style="margin-bottom: 20px;">
+            <!-- Stripe Elements will be inserted here -->
+        </div>
+        <div class="form-group">
+            <button class="btn btn-premium" id="submitPayment">
+                <i class="fas fa-lock"></i> Pay $9.99
+            </button>
+        </div>
+        <div class="auth-footer">
+            <p><a href="#" class="auth-link" id="cancelPayment">Cancel</a></p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // State management
+            let user = null;
+            let uploadedFiles = [];
+            let compressedFiles = [];
+            let compressionQuality = 75;
+            let stripe = null;
+            let elements = null;
+
+            // DOM elements
+            const authScreen = document.getElementById('authScreen');
+            const appLayout = document.getElementById('appLayout');
+            const loginCard = document.getElementById('loginCard');
+            const registerCard = document.getElementById('registerCard');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const showRegister = document.getElementById('showRegister');
+            const showLogin = document.getElementById('showLogin');
+            const themeToggle = document.getElementById('themeToggle');
+            const userAvatar = document.getElementById('userAvatar');
+            const userName = document.getElementById('userName');
+            const userDropdown = document.getElementById('userDropdown');
+            const premiumBadge = document.getElementById('premiumBadge');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const upgradeOption = document.getElementById('upgradeOption');
+            const fileInput = document.getElementById('fileInput');
+            const dropZone = document.getElementById('dropZone');
+            const browseBtn = document.getElementById('browseBtn');
+            const compressBtn = document.getElementById('compressBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const downloadAllBtn = document.getElementById('downloadAllBtn');
+            const imageGrid = document.getElementById('imageGrid');
+            const fileCount = document.getElementById('fileCount');
+            const qualitySlider = document.getElementById('qualitySlider');
+            const qualityValue = document.getElementById('qualityValue');
+            const qualityPercent = document.getElementById('qualityPercent');
+            const notification = document.getElementById('notification');
+            const adContainer = document.getElementById('adContainer');
+            const upgradeBtn = document.getElementById('upgradeBtn');
+            const proUpgradeBtn = document.getElementById('proUpgradeBtn');
+            const paymentModal = document.getElementById('paymentModal');
+            const paymentElement = document.getElementById('paymentElement');
+            const submitPayment = document.getElementById('submitPayment');
+            const cancelPayment = document.getElementById('cancelPayment');
+
+            // Initialize app
+            initApp();
+
+            // Theme toggle
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const icon = themeToggle.querySelector('i');
+                if (document.body.classList.contains('dark-mode')) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+            });
+
+            // User menu toggle
+            userAvatar.addEventListener('click', () => {
+                userDropdown.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!userAvatar.contains(e.target) && !userDropdown.contains(e.target)) {
+                    userDropdown.classList.remove('show');
+                }
+            });
+
+            // Auth navigation
+            showRegister.addEventListener('click', (e) => {
+                e.preventDefault();
+                loginCard.style.display = 'none';
+                registerCard.style.display = 'block';
+            });
+
+            showLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                registerCard.style.display = 'none';
+                loginCard.style.display = 'block';
+            });
+
+            // Login form
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                if (validateLogin(email, password)) {
+                    // Simulate login
+                    user = {
+                        name: "John Doe",
+                        email: email,
+                        isPremium: false
+                    };
+                    
+                    localStorage.setItem('user', JSON.stringify(user));
+                    authScreen.style.display = 'none';
+                    appLayout.style.display = 'block';
+                    updateUserUI();
+                    showNotification('Login successful!');
+                }
+            });
+
+            // Register form
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirm = document.getElementById('registerConfirm').value;
+                
+                if (validateRegister(name, email, password, confirm)) {
+                    // Simulate registration
+                    user = {
+                        name: name,
+                        email: email,
+                        isPremium: false
+                    };
+                    
+                    localStorage.setItem('user', JSON.stringify(user));
+                    authScreen.style.display = 'none';
+                    appLayout.style.display = 'block';
+                    updateUserUI();
+                    showNotification('Account created successfully!');
+                }
+            });
+
+            // Logout
+            logoutBtn.addEventListener('click', () => {
+                localStorage.removeItem('user');
+                user = null;
+                appLayout.style.display = 'none';
+                authScreen.style.display = 'flex';
+                loginCard.style.display = 'block';
+                registerCard.style.display = 'none';
+                showNotification('You have been logged out');
+            });
+
+            // Upgrade option
+            upgradeOption.addEventListener('click', () => {
+                initStripe();
+                paymentModal.style.display = 'block';
+            });
+
+            // Cancel payment
+            cancelPayment.addEventListener('click', (e) => {
+                e.preventDefault();
+                paymentModal.style.display = 'none';
+            });
+
+            // Upgrade buttons
+            upgradeBtn.addEventListener('click', () => {
+                initStripe();
+                paymentModal.style.display = 'block';
+            });
+
+            proUpgradeBtn.addEventListener('click', () => {
+                initStripe();
+                paymentModal.style.display = 'block';
+            });
+
+            // Quality slider
+            qualitySlider.addEventListener('input', () => {
+                compressionQuality = parseInt(qualitySlider.value);
+                qualityValue.textContent = compressionQuality;
+                qualityPercent.textContent = `${compressionQuality}%`;
+            });
+
+            // File input handling
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', () => {
+                handleFiles(fileInput.files);
+                fileInput.value = '';
+            });
+
+            // Drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.style.background = 'rgba(67, 97, 238, 0.08)';
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.style.background = '';
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFiles(files);
+                }
+            });
+
+            // Compress button
+            compressBtn.addEventListener('click', () => {
+                if (uploadedFiles.length === 0) {
+                    showNotification('Please upload at least one image', 'warning');
+                    return;
+                }
+
+                if (!user.isPremium && uploadedFiles.length > 10) {
+                    showNotification('Free users can only compress up to 10 images at once', 'warning');
+                    return;
+                }
+
+                compressBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Compressing...';
+                compressBtn.disabled = true;
+                
+                compressImages();
+            });
+
+            // Clear button
+            clearBtn.addEventListener('click', () => {
+                uploadedFiles = [];
+                compressedFiles = [];
+                fileCount.textContent = '0 files selected';
+                imageGrid.innerHTML = '<div class="placeholder"><i class="fas fa-images"></i><p>No images processed yet</p></div>';
+                compressBtn.disabled = false;
+                downloadAllBtn.disabled = true;
+                showNotification('All files cleared');
+            });
+
+            // Download all button
+            downloadAllBtn.addEventListener('click', () => {
+                downloadAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Downloading...';
+                downloadAllBtn.disabled = true;
+                
+                setTimeout(() => {
+                    compressedFiles.forEach(file => {
+                        downloadFile(file.compressedBlob, file.name.replace('.jpg', '_compressed.jpg'));
+                    });
+                    
+                    showNotification('Your compressed files are downloading!');
+                    
+                    setTimeout(() => {
+                        downloadAllBtn.innerHTML = '<i class="fas fa-download"></i> Download All';
+                        downloadAllBtn.disabled = false;
+                    }, 1500);
+                }, 1000);
+            });
+
+            // Initialize app
+            function initApp() {
+                // Check if user is logged in
+                const savedUser = localStorage.getItem('user');
+                if (savedUser) {
+                    user = JSON.parse(savedUser);
+                    authScreen.style.display = 'none';
+                    appLayout.style.display = 'block';
+                    updateUserUI();
+                } else {
+                    authScreen.style.display = 'flex';
+                    appLayout.style.display = 'none';
+                }
+            }
+
+            // Update user UI
+            function updateUserUI() {
+                if (user) {
+                    userName.textContent = user.name;
+                    userAvatar.textContent = user.name.split(' ').map(n => n[0]).join('');
+                    
+                    if (user.isPremium) {
+                        premiumBadge.style.display = 'inline-flex';
+                        upgradeOption.style.display = 'none';
+                        adContainer.style.display = 'none';
+                    } else {
+                        premiumBadge.style.display = 'none';
+                        upgradeOption.style.display = 'flex';
+                        adContainer.style.display = 'block';
+                    }
+                }
+            }
+
+            // Validate login
+            function validateLogin(email, password) {
+                let isValid = true;
+                const emailError = document.getElementById('loginEmailError');
+                const passwordError = document.getElementById('loginPasswordError');
+                
+                // Reset errors
+                emailError.style.display = 'none';
+                passwordError.style.display = 'none';
+                
+                // Validate email
+                if (!validateEmail(email)) {
+                    emailError.style.display = 'block';
+                    isValid = false;
+                }
+                
+                // Validate password
+                if (password.length < 6) {
+                    passwordError.style.display = 'block';
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+
+            // Validate register
+            function validateRegister(name, email, password, confirm) {
+                let isValid = true;
+                const nameError = document.getElementById('registerNameError');
+                const emailError = document.getElementById('registerEmailError');
+                const passwordError = document.getElementById('registerPasswordError');
+                const confirmError = document.getElementById('registerConfirmError');
+                
+                // Reset errors
+                nameError.style.display = 'none';
+                emailError.style.display = 'none';
+                passwordError.style.display = 'none';
+                confirmError.style.display = 'none';
+                
+                // Validate name
+                if (name.trim() === '') {
+                    nameError.style.display = 'block';
+                    isValid = false;
+                }
+                
+                // Validate email
+                if (!validateEmail(email)) {
+                    emailError.style.display = 'block';
+                    isValid = false;
+                }
+                
+                // Validate password
+                if (password.length < 6) {
+                    passwordError.style.display = 'block';
+                    isValid = false;
+                }
+                
+                // Validate confirm password
+                if (password !== confirm) {
+                    confirmError.style.display = 'block';
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+
+            // Validate email
+            function validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+
+            // Handle files
+            function handleFiles(files) {
+                const validFiles = Array.from(files).filter(file => 
+                    file.type === 'image/jpeg' || file.type === 'image/jpg'
+                );
+                
+                if (validFiles.length === 0) {
+                    showNotification('Please upload JPEG images only', 'error');
+                    return;
+                }
+                
+                // Check file sizes
+                const oversizedFiles = validFiles.filter(file => file.size > 10 * 1024 * 1024);
+                if (oversizedFiles.length > 0) {
+                    showNotification('Some files exceed 10MB limit', 'warning');
+                    return;
+                }
+                
+                // Check free user limits
+                if (!user.isPremium && (uploadedFiles.length + validFiles.length) > 10) {
+                    showNotification('Free users can only compress up to 10 images at once', 'warning');
+                    return;
+                }
+                
+                uploadedFiles = [...uploadedFiles, ...validFiles];
+                updateFileCount();
+                renderUploadedFiles();
+            }
+
+            // Update file count
+            function updateFileCount() {
+                fileCount.textContent = `${uploadedFiles.length} file${uploadedFiles.length !== 1 ? 's' : ''} selected`;
+            }
+
+            // Render uploaded files
+            function renderUploadedFiles() {
+                if (uploadedFiles.length === 0) {
+                    imageGrid.innerHTML = '<div class="placeholder"><i class="fas fa-images"></i><p>No images processed yet</p></div>';
+                    return;
+                }
+                
+                imageGrid.innerHTML = '';
+                
+                uploadedFiles.forEach((file, index) => {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        const originalSize = (file.size / 1024).toFixed(1);
+                        
+                        const imageCard = document.createElement('div');
+                        imageCard.className = 'image-card';
+                        imageCard.innerHTML = `
+                            <div class="image-card-header">
+                                <div class="image-name">${file.name}</div>
+                                <div class="image-status" style="color: var(--primary);">Ready</div>
+                            </div>
+                            <div class="image-card-body">
+                                <div class="preview-img">
+                                    <img src="${e.target.result}" alt="Preview">
+                                </div>
+                                <div class="image-stats">
+                                    <div class="stat-item">
+                                        <span class="stat-label">Original Size:</span>
+                                        <span class="stat-value">${originalSize} KB</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Compressed Size:</span>
+                                        <span class="stat-value">-</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Reduction:</span>
+                                        <span class="stat-value reduction">-</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-label">Quality:</span>
+                                        <span class="stat-value">${compressionQuality}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress" style="width: 0%"></div>
+                                </div>
+                                <div class="progress-text">0%</div>
+                            </div>
+                        `;
+                        
+                        imageGrid.appendChild(imageCard);
+                    };
+                    
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // Compress images
+            function compressImages() {
+                compressedFiles = [];
+                
+                uploadedFiles.forEach((file, index) => {
+                    setTimeout(() => {
+                        const imageCard = imageGrid.children[index];
+                        const progressBar = imageCard.querySelector('.progress');
+                        const progressText = imageCard.querySelector('.progress-text');
+                        const status = imageCard.querySelector('.image-status');
+                        const compressedSizeEl = imageCard.querySelector('.image-stats .stat-value:nth-child(2)');
+                        const reductionEl = imageCard.querySelector('.reduction');
+                        
+                        // Update status
+                        status.textContent = 'Processing...';
+                        status.style.color = 'var(--primary)';
+                        
+                        // Simulate progress
+                        let progress = 0;
+                        const progressInterval = setInterval(() => {
+                            progress += 5;
+                            if (progress > 95) clearInterval(progressInterval);
+                            progressBar.style.width = `${progress}%`;
+                            progressText.textContent = `${progress}%`;
+                        }, 100);
+                        
+                        // Actual compression
+                        new Compressor(file, {
+                            quality: compressionQuality / 100,
+                            maxWidth: 1920,
+                            maxHeight: 1080,
+                            success(result) {
+                                const originalSize = file.size;
+                                const compressedSize = result.size;
+                                const reduction = ((originalSize - compressedSize) / originalSize * 100).toFixed(1);
+                                
+                                // Update stats
+                                compressedSizeEl.textContent = `${(compressedSize / 1024).toFixed(1)} KB`;
+                                reductionEl.textContent = `${reduction}%`;
+                                
+                                // Update compressed files array
+                                compressedFiles.push({
+                                    originalBlob: file,
+                                    compressedBlob: result,
+                                    name: file.name,
+                                    originalSize: originalSize,
+                                    compressedSize: compressedSize,
+                                    reduction: reduction
+                                });
+                                
+                                // Update preview
+                                const previewImg = imageCard.querySelector('.preview-img img');
+                                const objectUrl = URL.createObjectURL(result);
+                                previewImg.src = objectUrl;
+                                
+                                // Complete progress
+                                progressBar.style.width = '100%';
+                                progressText.textContent = '100%';
+                                clearInterval(progressInterval);
+                                
+                                // Update status
+                                status.textContent = 'Compressed';
+                                status.style.color = 'var(--success)';
+                                
+                                // Enable download button when all are processed
+                                if (compressedFiles.length === uploadedFiles.length) {
+                                    compressBtn.innerHTML = '<i class="fas fa-compress-arrows-alt"></i> Compress All';
+                                    compressBtn.disabled = false;
+                                    downloadAllBtn.disabled = false;
+                                    showNotification('All images compressed successfully!');
+                                }
+                            },
+                            error(err) {
+                                console.error(err.message);
+                                status.textContent = 'Error';
+                                status.style.color = 'var(--danger)';
+                                progressBar.style.background = 'var(--danger)';
+                                showNotification('Compression failed: ' + err.message, 'error');
+                            }
+                        });
+                    }, index * 300);
+                });
+            }
+
+            // Download a file
+            function downloadFile(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // Show notification
+            function showNotification(message, type = 'success') {
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-circle' : type === 'info' ? 'info-circle' : 'check-circle'}"></i>
+                    <div>${message}</div>
+                `;
+                
+                // Set color based on type
+                notification.style.background = 
+                    type === 'error' ? 'var(--danger)' : 
+                    type === 'warning' ? 'var(--warning)' : 
+                    type === 'info' ? 'var(--primary)' : 'var(--success)';
+                
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+
+            // Initialize Stripe
+            function initStripe() {
+                if (!stripe) {
+                    stripe = Stripe('pk_test_51JABC...'); // Replace with your Stripe public key
+                    elements = stripe.elements();
+                    
+                    const payment = elements.create('payment');
+                    payment.mount(paymentElement);
+                    
+                    // Handle payment submission
+                    submitPayment.addEventListener('click', async () => {
+                        const { error } = await stripe.confirmPayment({
+                            elements,
+                            confirmParams: {
+                                return_url: 'https://yourdomain.com/success',
+                            }
+                        });
+                        
+                        if (error) {
+                            showNotification('Payment failed: ' + error.message, 'error');
+                        } else {
+                            // Simulate successful payment
+                            user.isPremium = true;
+                            localStorage.setItem('user', JSON.stringify(user));
+                            updateUserUI();
+                            paymentModal.style.display = 'none';
+                            showNotification('Premium upgrade successful! Enjoy ad-free compression!');
+                        }
+                    });
+                }
+            }
+
+            // Toggle FAQ
+            window.toggleFaq = function(element) {
+                const answer = element.nextElementSibling;
+                const icon = element.querySelector('i');
+                
+                answer.classList.toggle('open');
+                if (answer.classList.contains('open')) {
+                    icon.classList.remove('fa-chevron-down');
+                    icon.classList.add('fa-chevron-up');
+                } else {
+                    icon.classList.remove('fa-chevron-up');
+                    icon.classList.add('fa-chevron-down');
+                }
+            };
+        });
+    </script>
+</body>
+</html>
